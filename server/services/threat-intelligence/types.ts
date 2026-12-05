@@ -1,0 +1,1 @@
+export interface ProviderResult { provider: string; status: string; evidence: string[]; lastChecked: string; reference?: string; error?: string; }

@@ -1,0 +1,119 @@
+@import "tailwindcss";
+@keyframes grad { 0% { background-position: 0% 50%; } 50% { background-position: 100% 50%; } 100% { background-position: 0% 50%; } }
+.animated-bg { background: linear-gradient(270deg, #020617, #1e1b4b, #020617); background-size: 400% 400%; animation: grad 15s ease infinite; }
+body { background: transparent; }
+
+.glass { background: rgba(15,23,42,0.72); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); border: 1px solid rgba(148,163,184,0.18); box-shadow: 0 8px 24px rgba(2,6,23,0.35); transition: box-shadow .25s ease, border-color .25s ease; }
+.glass:hover { border-color: rgba(34,211,238,0.3); box-shadow: 0 0 0 1px rgba(34,211,238,0.2), 0 8px 30px rgba(34,211,238,0.1); }
+.fade-in { animation: fadeIn .3s ease; }
+@keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+.slide-up { animation: slideUp .3s ease; }
+@keyframes slideUp { from { transform: translateY(8px); opacity:0; } to { transform: translateY(0); opacity:1; } }
+
+@theme {
+  --font-sans: "Be Vietnam Pro", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+
+  --color-brand-50: #ecfeff;
+  --color-brand-100: #cffafe;
+  --color-brand-200: #a5f3fc;
+  --color-brand-300: #67e8f9;
+  --color-brand-400: #22d3ee;
+  --color-brand-500: #06b6d4;
+  --color-brand-600: #0891b2;
+  --color-brand-700: #0e7490;
+  --color-brand-800: #155e75;
+  --color-brand-900: #164e63;
+
+  --color-fscx-orange: #f97316;
+  --color-fscx-orange-hover: #ea580c;
+  --color-fscx-black: #020617;
+  --color-fscx-white: #ffffff;
+  --color-fscx-gray: #94a3b8;
+  --color-success: #22c55e;
+  --color-warning: #eab308;
+  --color-danger: #ef4444;
+  --color-info: #3b82f6;
+  --color-surface-1: #1e293b;
+  --color-surface-2: #334155;
+  --color-surface-3: #475569;
+
+  --color-accent: #22d3ee;
+  --color-accent-2: #a78bfa;
+  --color-danger: #f87171;
+  --color-warn: #fbbf24;
+  --color-ok: #34d399;
+
+  --shadow-card: 0 1px 2px rgba(2,6,23,0.06), 0 8px 24px rgba(2,6,23,0.08);
+  --shadow-glow: 0 0 0 1px rgba(34,211,238,0.35), 0 8px 30px rgba(34,211,238,0.18);
+  --radius-card: 16px;
+}
+
+@layer base {
+  html {
+    font-family: var(--font-sans);
+    scroll-behavior: smooth;
+    background: var(--color-surface-0);
+  }
+  body {
+    background: transparent;
+    color: #f1f5f9;
+    min-height: 100vh;
+  }
+  .tabular-nums { font-variant-numeric: tabular-nums; }
+}
+
+@layer utilities {
+  .glass {
+    background: rgba(11,18,32,0.6);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    border: 1px solid rgba(148,163,184,0.12);
+  }
+  .grid-bg {
+    background-image:
+      linear-gradient(rgba(34,211,238,0.06) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(34,211,238,0.06) 1px, transparent 1px);
+    background-size: 40px 40px;
+  }
+  .text-gradient {
+    background: linear-gradient(120deg, #22d3ee, #a78bfa);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+  .scan-line {
+    position: relative;
+    overflow: hidden;
+  }
+  .scan-line::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(180deg, transparent, rgba(34,211,238,0.25), transparent);
+    transform: translateY(-100%);
+    animation: scan 2.4s linear infinite;
+  }
+  @keyframes scan {
+    0% { transform: translateY(-100%); }
+    100% { transform: translateY(100%); }
+  }
+  @keyframes float {
+    0%,100% { transform: translateY(0); }
+    50% { transform: translateY(-8px); }
+  }
+  .float { animation: float 4s ease-in-out infinite; }
+  @keyframes pulse-glow {
+    0%,100% { box-shadow: 0 0 0 0 rgba(34,211,238,0.4); }
+    50% { box-shadow: 0 0 0 8px rgba(34,211,238,0); }
+  }
+  .pulse-glow { animation: pulse-glow 2s ease-out infinite; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}

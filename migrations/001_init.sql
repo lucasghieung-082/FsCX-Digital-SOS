@@ -1,0 +1,1 @@
+CREATE TABLE IF NOT EXISTS community_reports (id TEXT PRIMARY KEY, type TEXT NOT NULL, value TEXT NOT NULL, description TEXT NOT NULL, status TEXT NOT NULL, created_at TIMESTAMPTZ NOT NULL); CREATE INDEX IF NOT EXISTS idx_community_reports_value ON community_reports(value); CREATE INDEX IF NOT EXISTS idx_community_reports_status ON community_reports(status);
