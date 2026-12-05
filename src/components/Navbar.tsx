@@ -4,13 +4,13 @@ import { ChevronDown, Menu, X } from 'lucide-react';
 import { motion, AnimatePresence } from 'motion/react';
 
 const toolLinks: [string, string][] = [
-  ['Kiểm tra URL', '/#security-tools'],
-  ['Kiểm tra mật khẩu', '/#security-tools'],
-  ['URL Checker', '/#security-tools'],
-  ['IP Checker', '/#security-tools'],
-  ['File Scanner', '/#security-tools'],
-  ['Email Phishing', '/#security-tools'],
-  ['QR Scanner', '/#security-tools'],
+  ['Kiểm tra URL', '/tools/url-checker'],
+  ['Kiểm tra mật khẩu', '/tools/password-checker'],
+  ['URL Checker', '/tools/url-checker'],
+  ['IP Checker', '/tools/ip-checker'],
+  ['File Scanner', '/tools/file-scanner'],
+  ['Email Phishing', '/tools/email-checker'],
+  ['QR Scanner', '/tools/qr-scanner'],
 ];
 
 const knowledgeLinks: [string, string][] = [

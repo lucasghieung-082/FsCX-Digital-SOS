@@ -879,9 +879,10 @@ function decodeEntities(str: string) {
   }
   return s;
 }
-const ARTICLES_FILE = path.join(process.cwd(), 'data', 'news-articles.json');
-function readArticles() { try { return JSON.parse(fs.readFileSync(ARTICLES_FILE, 'utf8')); } catch { return []; } }
-function writeArticles(list: any[]) { fs.mkdirSync(path.dirname(ARTICLES_FILE), { recursive: true }); fs.writeFileSync(ARTICLES_FILE, JSON.stringify(list, null, 2)); }
+const ARTICLES_FILE = process.env.VERCEL ? path.join('/tmp', 'news-articles.json') : path.join(process.cwd(), 'data', 'news-articles.json');
+let cachedArticles: any[] = [];
+function readArticles() { try { const d = JSON.parse(fs.readFileSync(ARTICLES_FILE, 'utf8')); if (Array.isArray(d)) { cachedArticles = d; return d; } } catch {} try { const bundled = JSON.parse(fs.readFileSync(path.join(process.cwd(), 'data', 'news-articles.json'), 'utf8')); if (Array.isArray(bundled)) { cachedArticles = bundled; return bundled; } } catch {} return cachedArticles; }
+function writeArticles(list: any[]) { cachedArticles = list; try { fs.mkdirSync(path.dirname(ARTICLES_FILE), { recursive: true }); fs.writeFileSync(ARTICLES_FILE, JSON.stringify(list, null, 2)); } catch {} }
 
 let syncing = false;
 async function syncNews() {
@@ -927,6 +928,7 @@ function migrateArticles() {
 }
 
 migrateArticles();
+cachedArticles = readArticles();
 syncNews();
 setInterval(syncNews, 30 * 60 * 1000);
 
@@ -1064,16 +1066,22 @@ app.post('/api/analyze-email', rateLimitMiddleware, async (req, res) => {
   }
 });
 
-app.get('/api/news', (req, res) => {
-  try {
-    const articles = readArticles().sort((a: any, b: any) => {
-      const da = new Date(a.pubDate).getTime() || 0;
-      const db = new Date(b.pubDate).getTime() || 0;
-      return db - da;
-    });
-    res.json({ articles });
-  } catch (e) { res.status(500).json({ error: 'Failed to fetch news' }); }
-});
+app.get('/api/news', async (req, res) => {
+    try {
+      if (!cachedArticles || cachedArticles.length === 0) {
+        cachedArticles = readArticles();
+      }
+      if (!cachedArticles || cachedArticles.length === 0) {
+        await syncNews();
+      }
+      const articles = (cachedArticles || []).sort((a: any, b: any) => {
+        const da = new Date(a.pubDate).getTime() || 0;
+        const db = new Date(b.pubDate).getTime() || 0;
+        return db - da;
+      });
+      res.json({ articles });
+    } catch (e) { res.status(500).json({ error: 'Failed to fetch news' }); }
+  });
 // Community report storage (module-level, available to both direct run and Vercel)
 const REPORTS_FILE = path.join(process.cwd(), 'data', 'community-reports.json');
 function readReports() { try { return JSON.parse(fs.readFileSync(REPORTS_FILE, 'utf8')); } catch { return []; } }
