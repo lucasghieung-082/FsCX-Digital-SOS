@@ -927,10 +927,7 @@ function migrateArticles() {
   writeArticles(out);
 }
 
-migrateArticles();
 cachedArticles = readArticles();
-syncNews();
-setInterval(syncNews, 30 * 60 * 1000);
 
 app.post('/api/threat-intelligence/unified', rateLimitMiddleware, async (req, res) => {
   try {
@@ -1069,6 +1066,7 @@ app.post('/api/analyze-email', rateLimitMiddleware, async (req, res) => {
 app.get('/api/news', async (req, res) => {
     try {
       if (!cachedArticles || cachedArticles.length === 0) {
+        migrateArticles();
         cachedArticles = readArticles();
       }
       if (!cachedArticles || cachedArticles.length === 0) {
