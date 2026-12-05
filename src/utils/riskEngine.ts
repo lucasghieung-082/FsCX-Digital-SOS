@@ -4,7 +4,7 @@ import {
   SUSPICIOUS_TLDS,
   URL_SHORTENERS,
 } from '../data/threatIntel.ts';
-import { normalizeUrl } from '../../server/services/threat-intelligence/urlNormalizer';
+import { normalizeUrl } from '../../server/services/threat-intelligence/urlNormalizer.ts';
 import { decodeHostname, hasMixedScripts } from './unicode';
 import type {
   AgeAudience,

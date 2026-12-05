@@ -12,7 +12,7 @@ import {
   evaluateMessageHeuristics,
   VERIFIABLE_RULE_CATALOG,
 } from './src/utils/riskEngine.ts';
-import { normalizeUrl, isSuspiciousTld, isUrlShortener, stripTrackingParams } from './server/services/threat-intelligence/urlNormalizer';
+import { normalizeUrl, isSuspiciousTld, isUrlShortener, stripTrackingParams } from './server/services/threat-intelligence/urlNormalizer.ts';
 import { runDomainIntelligence } from './server/services/domain-intelligence/unifiedDomainIntelligence';
 import { buildHealthReport } from './server/services/health';
 import type { Language, ScanContextSummary } from './src/types/safety.ts';
@@ -102,15 +102,16 @@ function rateLimitMiddleware(req: express.Request, res: express.Response, next: 
   next();
 }
 
-// Clean up expired rate limit entries periodically
-setInterval(() => {
-  const now = Date.now();
-  for (const [ip, entry] of rateLimitStore.entries()) {
-    if (now > entry.resetAt) {
-      rateLimitStore.delete(ip);
+if (!process.env.VERCEL) {
+  setInterval(() => {
+    const now = Date.now();
+    for (const [ip, entry] of rateLimitStore.entries()) {
+      if (now > entry.resetAt) {
+        rateLimitStore.delete(ip);
+      }
     }
-  }
-}, 5 * 60 * 1000);
+  }, 5 * 60 * 1000);
+}
 
 /**
  * Validates URL input for SSRF, including DNS resolution.
@@ -1067,7 +1068,7 @@ app.get('/api/news', async (req, res) => {
     try {
       if (!cachedArticles || cachedArticles.length === 0) {
         migrateArticles();
-        cachedArticles = readArticles();
+// cachedArticles initialized lazily in /api/news handler
       }
       if (!cachedArticles || cachedArticles.length === 0) {
         await syncNews();
